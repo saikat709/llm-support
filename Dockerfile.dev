@@ -1,0 +1,15 @@
+# Development Dockerfile
+FROM node:20-bullseye-slim
+WORKDIR /app
+
+# Enable corepack and pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+ENV NODE_ENV=development
+
+COPY . .
+RUN pnpm install --ignore-scripts
+RUN pnpm prisma:generate
+
+EXPOSE 3000
+CMD ["pnpm", "dev"]

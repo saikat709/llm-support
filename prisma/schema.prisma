@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
+  password  String?
+  name      String?
+  role      String     @default("user") // "admin" or "user"
+  instances Instance[]
+  chats     Chat[]
+}
+
+model Instance {
+  id           String        @id @default(cuid())
+  name         String        @unique // identifier name (used as subdomain)
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id])
+  participants Participant[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Participant {
+  id            String         @id @default(cuid())
+  name          String
+  username      String         @unique
+  password      String
+  instanceId    String
+  instance      Instance       @relation(fields: [instanceId], references: [id])
+  createdAt     DateTime       @default(now())
+  conversations Conversation[]
+}
+
+model Conversation {
+  id            String      @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  messages      ChatMsg[]
+}
+
+model ChatMsg {
+  id             String       @id @default(cuid())
+  content        String
+  role           String // 'user' or 'assistant'
+  createdAt      DateTime     @default(now())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+}
+
+model Chat {
+  id        String    @id @default(cuid())
+  title     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id])
+  messages  Message[]
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  role      String // 'user' or 'assistant'
+  model     String? // 'ollama' or 'deepseek'
+  createdAt DateTime @default(now())
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id])
+}
+
+model Question {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Rule {
+  id        Int      @id @default(autoincrement())
+  text      String
+  type      String // "DO" or "DONT"
+  createdAt DateTime @default(now())
+}
+
+model LLMServer {
+  id        Int      @id @default(autoincrement())
+  address   String   @unique
+  model     String
+  createdAt DateTime @default(now())
+}
+
+model AppSetting {
+  id    String @id
+  value String
+}

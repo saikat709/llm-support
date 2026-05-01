@@ -1,0 +1,16 @@
+node_modules
+.next
+.turbo
+.vscode
+.git
+pnpm-store
+.pnpm-store
+.env
+.env.local
+.env.*.local
+npm-debug.log
+pnpm-debug.log
+dist
+build
+coverage
+*.log
